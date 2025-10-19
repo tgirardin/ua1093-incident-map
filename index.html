@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trajectoires des lancements spatiaux vs Vol UA1093 - 15-16 octobre 2025</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+        }
+        
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+        
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(10, 14, 39, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #4a9eff;
+            max-width: 350px;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(74, 158, 255, 0.3);
+        }
+        
+        .info-panel h2 {
+            margin-top: 0;
+            color: #4a9eff;
+            font-size: 18px;
+            border-bottom: 2px solid #4a9eff;
+            padding-bottom: 10px;
+        }
+        
+        .launch-item {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(74, 158, 255, 0.1);
+            border-radius: 5px;
+            border-left: 3px solid;
+        }
+        
+        .launch-item.spacex-starlink { border-left-color: #00ff88; }
+        .launch-item.spacex-sda { border-left-color: #ff6b6b; }
+        .launch-item.china { border-left-color: #ffd700; }
+        .launch-item.ua1093 { border-left-color: #ff4444; }
+        
+        .launch-item h3 {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .launch-item p {
+            margin: 3px 0;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .conclusion {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 68, 68, 0.2);
+            border-radius: 5px;
+            border: 2px solid #ff4444;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .nav-buttons {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .nav-btn {
+            background: rgba(10, 14, 39, 0.95);
+            color: #4a9eff;
+            border: 2px solid #4a9eff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+        
+        .nav-btn:hover {
+            background: #4a9eff;
+            color: #0a0e27;
+            transform: translateX(5px);
+        }
+        
+        @media (max-width: 768px) {
+            .info-panel {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                max-width: none;
+                font-size: 11px;
+            }
+            
+            .nav-buttons {
+                top: auto;
+                bottom: 20px;
+                left: 10px;
+                right: 10px;
+                flex-direction: row;
+                justify-content: space-between;
+            }
+            
+            .nav-btn {
+                flex: 1;
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    
+    <div class="nav-buttons">
+        <button class="nav-btn" onclick="map.setView([40, -100], 4)">🇺🇸 Zone USA / UA1093</button>
+        <button class="nav-btn" onclick="map.setView([19.6, 110.9], 6)">🇨🇳 Zone Chine / Long March</button>
+        <button class="nav-btn" onclick="map.setView([30, -30], 3)">🌍 Vue Globale</button>
+    </div>
+    
+    <div class="info-panel">
+        <h2>🚀 Analyse des trajectoires - 15-16 octobre 2025</h2>
+        
+        <div class="launch-item spacex-starlink">
+            <h3><span class="legend-dot" style="background: #00ff88;"></span>SpaceX Starlink 10-52</h3>
+            <p>📍 Cape Canaveral, Floride</p>
+            <p>🕐 16 oct, 09h27 GMT</p>
+            <p>➡️ Trajectoire EST vers l'Atlantique</p>
+            <p>✅ Mission nominale</p>
+        </div>
+        
+        <div class="launch-item spacex-sda">
+            <h3><span class="legend-dot" style="background: #ff6b6b;"></span>SpaceX SDA T1TL-C</h3>
+            <p>📍 Vandenberg, Californie</p>
+            <p>🕐 15 oct, 23h06 GMT</p>
+            <p>⬇️ Trajectoire SUD vers le Pacifique</p>
+            <p>✅ Mission nominale</p>
+        </div>
+        
+        <div class="launch-item china">
+            <h3><span class="legend-dot" style="background: #ffd700;"></span>Long March-8A (Chine)</h3>
+            <p>📍 Wenchang, Hainan</p>
+            <p>🕐 16 oct, 01h30 GMT</p>
+            <p>🌏 Trajectoire depuis Chine</p>
+            <p>✅ 600ème lancement réussi</p>
+        </div>
+        
+        <div class="launch-item ua1093">
+            <h3><span class="legend-dot" style="background: #ff4444;"></span>Vol UA1093 - INCIDENT</h3>
+            <p>📍 Denver → Los Angeles</p>
+            <p>🕐 16 oct, ~17h00 GMT</p>
+            <p>⚠️ Incident au-dessus de l'Utah</p>
+            <p>🛬 Atterrissage d'urgence SLC</p>
+        </div>
+        
+        <div style="margin: 15px 0; padding: 10px; background: rgba(74, 158, 255, 0.15); border-radius: 5px; border: 1px solid #4a9eff;">
+            <h3 style="margin: 0 0 8px 0; font-size: 13px; color: #4a9eff;">⏰ Chronologie (toutes heures en GMT)</h3>
+            <p style="margin: 3px 0; font-size: 11px;">15 oct, 23h06 → Lancement SDA</p>
+            <p style="margin: 3px 0; font-size: 11px;">16 oct, 01h30 → Lancement Chine</p>
+            <p style="margin: 3px 0; font-size: 11px;">16 oct, 09h27 → Lancement Starlink</p>
+            <p style="margin: 3px 0; font-size: 11px; color: #ff4444; font-weight: bold;">16 oct, 17h00 → INCIDENT UA1093</p>
+            <p style="margin: 8px 0 0 0; font-size: 10px; color: #888;">Écart min: 7h30 après dernier lancement</p>
+        </div>
+        
+        <div class="conclusion">
+            ❌ AUCUN CROISEMENT GÉOGRAPHIQUE POSSIBLE<br>
+            Toutes les trajectoires de lancement s'éloignent de l'Utah
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Variable globale pour la carte
+        let map;
+        
+        // Initialiser la carte avec une vue globale pour voir tous les lancements
+        map = L.map('map', {
+            center: [30, -30],
+            zoom: 3,
+            minZoom: 2,
+            maxZoom: 8,
+            worldCopyJump: true
+        });
+        
+        // Ajouter le fond de carte (style sombre)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+        
+        // Icône personnalisée pour les sites de lancement
+        const launchIcon = L.divIcon({
+            className: 'launch-marker',
+            html: '<div style="background: #ff4444; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white;"></div>',
+            iconSize: [22, 22],
+            iconAnchor: [11, 11]
+        });
+        
+        const incidentIcon = L.divIcon({
+            className: 'incident-marker',
+            html: '<div style="background: #ff0000; width: 20px; height: 20px; border-radius: 50%; border: 3px solid yellow; animation: pulse 2s infinite;"></div>',
+            iconSize: [26, 26],
+            iconAnchor: [13, 13]
+        });
+        
+        // Ajouter animation CSS pour le point d'incident
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); opacity: 1; }
+                50% { transform: scale(1.3); opacity: 0.7; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Sites de lancement
+        const capeCanaveral = [28.5721, -80.6480];
+        const vandenberg = [34.7420, -120.5724];
+        const wenchang = [19.6142, 110.9511];
+        
+        // Route du vol UA1093
+        const denver = [39.8561, -104.6737];
+        const incidentLocation = [39.0, -112.5]; // ~200 miles SE de Salt Lake City
+        const saltLakeCity = [40.7899, -111.9791];
+        const losAngeles = [33.9416, -118.4085];
+        
+        // 1. SpaceX Starlink depuis Cape Canaveral - Trajectoire vers l'EST
+        L.marker(capeCanaveral, {icon: launchIcon}).addTo(map)
+            .bindPopup('<b>🚀 SpaceX Starlink 10-52</b><br>Cape Canaveral, FL<br>16 oct, 09h27 GMT');
+        
+        // Trajectoire vers l'est au-dessus de l'Atlantique
+        const starlinkPath = [
+            capeCanaveral,
+            [28.5, -70],
+            [28.0, -60],
+            [27.0, -50],
+            [25.5, -40]
+        ];
+        L.polyline(starlinkPath, {
+            color: '#00ff88',
+            weight: 3,
+            opacity: 0.8,
+            dashArray: '10, 10'
+        }).addTo(map).bindPopup('Trajectoire Starlink vers l\'Atlantique');
+        
+        // Flèche de direction
+        L.marker([27.0, -50], {
+            icon: L.divIcon({
+                html: '<div style="color: #00ff88; font-size: 24px;">→</div>',
+                iconSize: [30, 30]
+            })
+        }).addTo(map);
+        
+        // 2. SpaceX SDA depuis Vandenberg - Trajectoire vers le SUD
+        L.marker(vandenberg, {icon: launchIcon}).addTo(map)
+            .bindPopup('<b>🚀 SpaceX SDA T1TL-C</b><br>Vandenberg, CA<br>15 oct, 23h06 GMT');
+        
+        const sdaPath = [
+            vandenberg,
+            [30, -121],
+            [25, -122],
+            [20, -123],
+            [15, -125]
+        ];
+        L.polyline(sdaPath, {
+            color: '#ff6b6b',
+            weight: 3,
+            opacity: 0.8,
+            dashArray: '10, 10'
+        }).addTo(map).bindPopup('Trajectoire SDA vers le sud (orbite polaire)');
+        
+        // Flèche de direction
+        L.marker([20, -123], {
+            icon: L.divIcon({
+                html: '<div style="color: #ff6b6b; font-size: 24px;">↓</div>',
+                iconSize: [30, 30]
+            })
+        }).addTo(map);
+        
+        // 3. Long March chinoise depuis Wenchang
+        L.marker(wenchang, {icon: launchIcon}).addTo(map)
+            .bindPopup('<b>🚀 Long March-8A</b><br>Wenchang, Hainan, Chine<br>16 oct, 1h30 GMT');
+        
+        const chinaPath = [
+            wenchang,
+            [15, 115],
+            [10, 120],
+            [5, 125]
+        ];
+        L.polyline(chinaPath, {
+            color: '#ffd700',
+            weight: 3,
+            opacity: 0.8,
+            dashArray: '10, 10'
+        }).addTo(map).bindPopup('Trajectoire Long March depuis Chine');
+        
+        // Ligne montrant la distance énorme entre Wenchang et l'Utah
+        L.polyline([wenchang, incidentLocation], {
+            color: '#888',
+            weight: 2,
+            opacity: 0.3,
+            dashArray: '2, 10'
+        }).addTo(map).bindPopup('<b>Distance Chine → Utah</b><br>~11,000 km<br>Aucune trajectoire ne passe par cette route');
+        
+        // Annotation pour la distance
+        L.marker([35, 180], {
+            icon: L.divIcon({
+                html: '<div style="color: #888; font-weight: bold; font-size: 12px; text-shadow: 2px 2px 4px #000; white-space: nowrap;">← 11,000 km →</div>',
+                iconSize: [120, 30],
+                className: 'annotation-label'
+            })
+        }).addTo(map);
+        
+        // 4. Route du vol UA1093
+        L.marker(denver).addTo(map)
+            .bindPopup('<b>✈️ Départ</b><br>Denver International Airport');
+        
+        L.marker(incidentLocation, {icon: incidentIcon}).addTo(map)
+            .bindPopup('<b>⚠️ INCIDENT UA1093</b><br>16 octobre ~17h00 GMT<br>Altitude: 36,000 pieds<br>Au-dessus de l\'Utah');
+        
+        L.marker(saltLakeCity).addTo(map)
+            .bindPopup('<b>🛬 Atterrissage d\'urgence</b><br>Salt Lake City International');
+        
+        L.marker(losAngeles).addTo(map)
+            .bindPopup('<b>🎯 Destination prévue</b><br>Los Angeles International');
+        
+        // Route du vol
+        const flightPath = [denver, incidentLocation, saltLakeCity];
+        L.polyline(flightPath, {
+            color: '#ff4444',
+            weight: 4,
+            opacity: 1
+        }).addTo(map).bindPopup('Route du vol UA1093');
+        
+        // Route prévue (en pointillé)
+        const plannedPath = [incidentLocation, losAngeles];
+        L.polyline(plannedPath, {
+            color: '#ff4444',
+            weight: 2,
+            opacity: 0.4,
+            dashArray: '5, 10'
+        }).addTo(map).bindPopup('Route prévue (annulée)');
+        
+        // Cercle autour de la zone d'incident pour montrer l'isolation géographique
+        L.circle(incidentLocation, {
+            color: '#ff0000',
+            fillColor: '#ff0000',
+            fillOpacity: 0.1,
+            radius: 500000 // 500 km
+        }).addTo(map).bindPopup('Zone de l\'incident - Aucune trajectoire de lancement ne s\'en approche');
+        
+        // Annotations textuelles
+        const annotations = [
+            {pos: [32, -85], text: '←  STARLINK', color: '#00ff88'},
+            {pos: [22, -117], text: 'SDA  ↓', color: '#ff6b6b'},
+            {pos: [39, -108], text: '⚠️ INCIDENT', color: '#ff4444'},
+            {pos: [12, 118], text: 'LONG MARCH  ↓', color: '#ffd700'}
+        ];
+        
+        annotations.forEach(ann => {
+            L.marker(ann.pos, {
+                icon: L.divIcon({
+                    html: `<div style="color: ${ann.color}; font-weight: bold; font-size: 14px; text-shadow: 2px 2px 4px #000; white-space: nowrap;">${ann.text}</div>`,
+                    iconSize: [100, 30],
+                    className: 'annotation-label'
+                })
+            }).addTo(map);
+        });
+        
+        // Légende supplémentaire sur la carte
+        const legend = L.control({position: 'bottomleft'});
+        legend.onAdd = function(map) {
+            const div = L.DomUtil.create('div', 'legend');
+            div.innerHTML = `
+                <div style="background: rgba(10, 14, 39, 0.9); padding: 15px; border-radius: 8px; border: 2px solid #4a9eff;">
+                    <h4 style="margin: 0 0 10px 0; color: #4a9eff;">Conclusion</h4>
+                    <p style="margin: 0; font-size: 13px; line-height: 1.6;">
+                        <strong style="color: #ff4444;">❌ Aucune corrélation géographique</strong><br>
+                        Les 3 lancements du 15-16 octobre ont suivi des trajectoires<br>
+                        qui ne croisent jamais l'espace aérien de l'Utah.<br><br>
+                        <strong style="color: #00ff88;">✓ Starlink:</strong> Atlantique (Est)<br>
+                        <strong style="color: #ff6b6b;">✓ SDA:</strong> Pacifique (Sud)<br>
+                        <strong style="color: #ffd700;">✓ Chine:</strong> ~11,000 km de distance !<br><br>
+                        <em style="color: #aaa;">💡 Utilisez les boutons pour naviguer entre les zones</em>
+                    </p>
+                </div>
+            `;
+            return div;
+        };
+        legend.addTo(map);
+    </script>
+</body>
+</html>
